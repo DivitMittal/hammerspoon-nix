@@ -23,5 +23,6 @@ pointerBind("f", function()
   os.execute(string.format("%s --hint --oneshot &", warpdBin))
 end)
 pointerBind("p", function()
-  os.execute(string.format("%s --hint2 --oneshot &", warpdBin))
+  -- hint2 to pick a target, then --click 1 to left-click it.
+  os.execute(string.format("%s --hint2 --click 1 &", warpdBin))
 end)
