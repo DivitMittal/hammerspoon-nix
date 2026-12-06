@@ -25,3 +25,4 @@ require "WindowManager.chooser"
 -- Windows
 ------
 require "WindowManager.window"
+require "WindowManager.quakeTerm"
