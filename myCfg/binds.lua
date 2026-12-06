@@ -13,14 +13,14 @@ TLKeys.hyper = { "alt", "ctrl", "shift", "cmd" }
 -- App Launcher (add Hammerspoon to App Management in System Settings > Security & Privacy)
 local bundleID = {
   firefox = "org.mozilla.firefox",
-  wezterm = "com.github.wez.wezterm",
+  rex = "com.superlogical.rex",
 }
 local app = require "hs.application"
 Bind(TLKeys.hyper, "w", nil, function()
   app.launchOrFocusByBundleID(bundleID.firefox)
 end)
 Bind(TLKeys.hyper, "return", nil, function()
-  app.launchOrFocusByBundleID(bundleID.wezterm)
+  app.launchOrFocusByBundleID(bundleID.rex)
 end)
 
 -- Wifi Toggle
