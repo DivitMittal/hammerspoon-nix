@@ -32,6 +32,8 @@ jobs:
     - if: steps.gate.outputs.run == 'true'
       name: Magic Nix Cache(Use GitHub Actions Cache)
       uses: DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7
+      with:
+        use-flakehub: false
     - if: steps.gate.outputs.run == 'true'
       name: Update flake.lock
       uses: DeterminateSystems/update-flake-lock@da03c0f078bc4b2c37ee4f7e072d34bf8f188bb3
