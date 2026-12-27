@@ -42,7 +42,7 @@
     else null;
 
   pmodConfig = (pkgs.formats.json {}).generate "sway-pmod-config.json" {
-    inherit (cfg) timeoutSeconds;
+    inherit (cfg) timeoutSeconds lanMouseEdges;
     hud.enable = cfg.hud.enable;
     notifySend = notifySendBin;
     terminal = {
@@ -251,6 +251,18 @@ in {
       type = lib.types.number;
       default = 3;
       description = "One-shot pseudo-modifier auto-exit timeout in seconds.";
+    };
+
+    lanMouseEdges = lib.mkOption {
+      type = lib.types.listOf (lib.types.enum ["west" "east" "north" "south"]);
+      default = [];
+      description = ''
+        Optional desk directions ("west", "east", "north", "south") where a
+        lan-mouse peer sits beyond the outer Sway output edge. When F16 output
+        focus stays on the same output, sway-pmod exits its mode and warps the
+        cursor onto the 1px outer layer-shell barrier strip to hand focus to
+        lan-mouse.
+      '';
     };
 
     hud.enable = lib.mkOption {

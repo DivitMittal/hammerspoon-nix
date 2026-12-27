@@ -42,11 +42,11 @@ SNAP_GRID: dict[str, tuple[float, float, float, float]] = {
     "snap-9": (0.5, 0.0, 0.5, 0.5),  # top-right
 }
 
-OUTPUT_DIR_MAP = {
-    "focus-output-west": "left",
-    "focus-output-east": "right",
-    "focus-output-north": "up",
-    "focus-output-south": "down",
+OUTPUT_DIR_MAP: dict[str, tuple[str, str]] = {
+    "focus-output-west": ("west", "left"),
+    "focus-output-east": ("east", "right"),
+    "focus-output-north": ("north", "up"),
+    "focus-output-south": ("south", "down"),
 }
 
 
@@ -102,6 +102,7 @@ class PseudoModifierDaemon:
     def __init__(self, config: dict[str, Any]) -> None:
         self.cfg = config
         self.timeout_s = float(config.get("timeoutSeconds", 3.0))
+        self.lan_mouse_edges: set[str] = set(config.get("lanMouseEdges") or [])
         self.hud_cfg = config.get("hud", {})
         self.notify_bin: str | None = config.get("notifySend")
 
@@ -346,14 +347,41 @@ class PseudoModifierDaemon:
             f"workspace {qname}; [con_id={cid}] focus"
         )
 
-    def focus_output_and_warp(self, direction: str) -> None:
-        self.sway_cmd(f"focus output {direction}")
+    def focus_output_and_warp(self, compass_dir: str, sway_dir: str) -> None:
+        before_outputs = self.cmd_conn.get_outputs()
+        before = next((o for o in before_outputs if o.focused), None)
+        before_name = before.name if before else None
+
+        self.sway_cmd(f"focus output {sway_dir}")
         outputs = self.cmd_conn.get_outputs()
         target = next((o for o in outputs if o.focused), None)
-        if target and target.rect:
+        if not target or not target.rect:
+            return
+
+        if before_name is not None and target.name != before_name:
             cx = int(target.rect.x + target.rect.width // 2)
             cy = int(target.rect.y + target.rect.height // 2)
             self.sway_cmd(f"seat - cursor set {cx} {cy}")
+            return
+
+        if compass_dir not in self.lan_mouse_edges:
+            return
+
+        # Output did not change and a lan-mouse peer sits past this outer edge:
+        # leave Sway mode first, then land on the 1px layer-shell barrier strip.
+        self.exit_mode()
+        r = target.rect
+        cx = int(r.x + r.width // 2)
+        cy = int(r.y + r.height // 2)
+        if compass_dir == "west":
+            ex, ey = int(r.x), cy
+        elif compass_dir == "east":
+            ex, ey = int(r.x + max(0, r.width - 1)), cy
+        elif compass_dir == "north":
+            ex, ey = cx, int(r.y)
+        else:  # south
+            ex, ey = cx, int(r.y + max(0, r.height - 1))
+        self.sway_cmd(f"seat - cursor set {ex} {ey}")
 
     def toggle_pip(self) -> None:
         tree = self.cmd_conn.get_tree()
@@ -685,7 +713,8 @@ class PseudoModifierDaemon:
         elif action == "throw-prev-follow":
             self.throw_window_follow(-1)
         elif action in OUTPUT_DIR_MAP:
-            self.focus_output_and_warp(OUTPUT_DIR_MAP[action])
+            compass_dir, sway_dir = OUTPUT_DIR_MAP[action]
+            self.focus_output_and_warp(compass_dir, sway_dir)
         elif action == "move-output-west":
             self.sway_cmd("move container to output left")
         elif action == "move-output-east":

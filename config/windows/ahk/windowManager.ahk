@@ -125,6 +125,13 @@ TLTR_FocusDisplay(dir) {
     cur := TLTR_MonitorForCursor()
     tgt := TLTR_FindMonitorInDirection(cur, dir)
     if (!IsObject(tgt)) {
+        edges := TLTR_MapGet(TLTR_CONFIG, "lanMouseEdges", "")
+        if (TLTR_MapGet(edges, dir, false)) {
+            for pm in TLTR_PseudoModifiers {
+                pm.Exit()
+            }
+            TLTR_PushToLanMouseEdge(cur, dir)
+        }
         return
     }
     switch TLTR_Backend {

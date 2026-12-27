@@ -206,15 +206,103 @@ windowBind("tab", { "shift" }, function()
   throwWindowToAdjacentSpace(-1, true)
 end)
 
+-- Optional lan-mouse peer edges ("west"|"east"|"north"|"south").
+-- Loaded from global TLTR_LAN_MOUSE_EDGES or Nix-generated lan_mouse_edges.lua;
+-- remains empty (no-op) when running standalone.
+local function loadLanMouseEdges()
+  local raw = TLTR_LAN_MOUSE_EDGES
+  if type(raw) ~= "table" then
+    local ok, mod = pcall(require, "lan_mouse_edges")
+    if ok and type(mod) == "table" then
+      raw = mod
+    end
+  end
+
+  local edges = {}
+  if type(raw) ~= "table" then
+    return edges
+  end
+
+  for k, v in pairs(raw) do
+    if type(k) == "number" and type(v) == "string" then
+      edges[v] = true
+    elseif type(k) == "string" and v then
+      edges[k] = true
+    end
+  end
+  return edges
+end
+
+local lanMouseEdges = loadLanMouseEdges()
+
+local function pushToLanMouseEdge(dir)
+  if WindowModifier then
+    WindowModifier:exit()
+  end
+  if PointerModifier then
+    PointerModifier:exit()
+  end
+
+  local screens = hs.screen.allScreens()
+  if not screens or #screens == 0 then
+    return
+  end
+
+  local xmin, xmax, ymin, ymax = math.huge, -math.huge, math.huge, -math.huge
+  for _, s in ipairs(screens) do
+    local f = s:fullFrame()
+    if f.x < xmin then
+      xmin = f.x
+    end
+    if f.x + f.w > xmax then
+      xmax = f.x + f.w
+    end
+    if f.y < ymin then
+      ymin = f.y
+    end
+    if f.y + f.h > ymax then
+      ymax = f.y + f.h
+    end
+  end
+
+  local cur = hs.mouse.absolutePosition() or { x = (xmin + xmax) / 2, y = (ymin + ymax) / 2 }
+  local pt, dx, dy
+  if dir == "west" then
+    pt, dx, dy = { x = xmin, y = cur.y }, -4, 0
+  elseif dir == "east" then
+    pt, dx, dy = { x = xmax, y = cur.y }, 4, 0
+  elseif dir == "north" then
+    pt, dx, dy = { x = cur.x, y = ymin }, 0, -4
+  elseif dir == "south" then
+    pt, dx, dy = { x = cur.x, y = ymax }, 0, 4
+  else
+    return
+  end
+
+  local eventtap = require "hs.eventtap"
+  local ev = eventtap.event.newMouseEvent(eventtap.event.types.mouseMoved, pt)
+  ev:setProperty(eventtap.event.properties.mouseEventDeltaX, dx)
+  ev:setProperty(eventtap.event.properties.mouseEventDeltaY, dy)
+  ev:post()
+end
+
 -- Focus the display in a given direction and warp the cursor to its center.
+-- If no local display exists in `dir` and `dir` is configured in lanMouseEdges,
+-- exit active pseudo-modifiers and cross the outer edge into lan-mouse.
 local function focusDisplayInDirection(dir)
   local output, status = Yabai.query(string.format("displays --display %s", dir))
   if not status then
+    if lanMouseEdges[dir] then
+      pushToLanMouseEdge(dir)
+    end
     return
   end
 
   local ok, target = pcall(hs.json.decode, output)
   if not ok or type(target) ~= "table" or not target.index then
+    if lanMouseEdges[dir] then
+      pushToLanMouseEdge(dir)
+    end
     return
   end
 

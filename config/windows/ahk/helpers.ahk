@@ -296,6 +296,50 @@ TLTR_WarpCursorToMonitor(mon) {
     DllCall("SetCursorPos", "int", Round(mon["cx"]), "int", Round(mon["cy"]))
 }
 
+TLTR_SendRelativeMouseMove(dx, dy) {
+    cbSize := (A_PtrSize == 8) ? 40 : 28
+    off := A_PtrSize
+    buf := Buffer(cbSize, 0)
+    NumPut("uint", 0, buf, 0)               ; INPUT_MOUSE
+    NumPut("int", Round(dx), buf, off)      ; mi.dx
+    NumPut("int", Round(dy), buf, off + 4)  ; mi.dy
+    NumPut("uint", 0x0001, buf, off + 12)   ; MOUSEEVENTF_MOVE
+    DllCall("SendInput", "uint", 1, "ptr", buf, "int", cbSize, "uint")
+}
+
+; Push the cursor across an outer monitor edge via SendInput(MOUSEEVENTF_MOVE)
+; so lan-mouse's WH_MOUSE_LL hook observes an in-bounds -> out-of-bounds crossing.
+TLTR_PushToLanMouseEdge(mon, dir) {
+    switch dir {
+        case "west":
+            ex := mon["left"] + 2
+            ey := Round(mon["cy"])
+            seedDx := -1, seedDy := 0
+            pushDx := -12, pushDy := 0
+        case "east":
+            ex := mon["right"] - 3
+            ey := Round(mon["cy"])
+            seedDx := 1, seedDy := 0
+            pushDx := 12, pushDy := 0
+        case "north":
+            ex := Round(mon["cx"])
+            ey := mon["top"] + 2
+            seedDx := 0, seedDy := -1
+            pushDx := 0, pushDy := -12
+        case "south":
+            ex := Round(mon["cx"])
+            ey := mon["bottom"] - 3
+            seedDx := 0, seedDy := 1
+            pushDx := 0, pushDy := 12
+        default:
+            return
+    }
+    DllCall("SetCursorPos", "int", ex, "int", ey)
+    ; Seed lan-mouse's WH_MOUSE_LL PREV_POS inside display bounds before crossing.
+    TLTR_SendRelativeMouseMove(seedDx, seedDy)
+    TLTR_SendRelativeMouseMove(pushDx, pushDy)
+}
+
 TLTR_ActivateTopWindowOnMonitor(mon) {
     for hwnd in WinGetList() {
         if (!TLTR_IsSelectableWindow(hwnd)) {
