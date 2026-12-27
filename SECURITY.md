@@ -2,14 +2,14 @@
 
 ## Scope
 
-This repo contains a Nix home-manager module and a personal Lua Hammerspoon configuration for macOS. It has no servers, no network services, and no credentials. The attack surface is limited to:
+This repo contains cross-platform Home Manager and `nix-win` modules alongside Lua (Hammerspoon), Python (Sway IPC), and AutoHotkey v2 (Windows) automation configs. It has no servers, no network services, and no credentials. The attack surface is limited to:
 
-- **Lua scripts** executed by Hammerspoon with full macOS accessibility and automation permissions
+- **Automation scripts** executed with user desktop/accessibility/IPC permissions (Hammerspoon on macOS, `sway-pmod.py` on Linux, AutoHotkey v2 on Windows)
 - **Nix derivations** that install files into the user's home directory
 
 ## Reporting a Vulnerability
 
-If you find a security issue (e.g. a Lua snippet that could be abused by a malicious config consumer, or a module option that expands to unsafe shell code):
+If you find a security issue (e.g. a script snippet that could be abused by a malicious config consumer, or a module option that expands to unsafe shell/PowerShell code):
 
 1. Open a **GitHub issue** with the label `security`.
 2. Include a description, reproduction steps, and impact assessment.
@@ -18,8 +18,8 @@ If you find a security issue (e.g. a Lua snippet that could be abused by a malic
 
 | In scope | Out of scope |
 |----------|--------------|
-| Unsafe shell expansion in Nix module options | Issues in upstream Hammerspoon or nixpkgs |
-| Lua code that leaks data or escalates privileges when sourced | General macOS accessibility permission concerns |
+| Unsafe shell/PowerShell expansion in Nix module options | Issues in upstream Hammerspoon, Sway, AutoHotkey, Komorebi, or nixpkgs |
+| Scripts that leak data or escalate privileges when sourced | General OS accessibility/input permission concerns |
 | Module options that write world-readable sensitive files | Feature requests |
 
 

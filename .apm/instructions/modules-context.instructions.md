@@ -1,21 +1,22 @@
 ---
-description: Home-manager module for Hammerspoon — options, structure, and integration patterns
+description: Home Manager and nix-win modules for TLTR-userspace — options, structure, and platform splits
 applyTo: "modules/**"
 ---
 
 ## Module Overview
 
-`modules/home/hammerspoon.nix` is the home-manager module that installs and configures Hammerspoon on macOS.
+- `modules/home/darwin/hammerspoon.nix` — Home Manager module (`programs.hammerspoon`) for Hammerspoon on macOS.
+- `modules/home/linux/sway.nix` — Home Manager module (`programs.tltr-userspace.sway`) for Sway + `sway-pmod.py` on Linux.
+- `modules/win/tltr-userspace.nix` — `nix-win` module (`programs.tltr-userspace`) for AutoHotkey v2 + Komorebi on Windows.
+- `modules/default.nix` — Exports `homeManagerModules.{default,darwin,hammerspoon,linux,sway}`, `winModules.{default,tltr-userspace}`, and `configs.hammerspoon`. Keep Darwin and Linux modules strictly split (never `import-tree` `targets.darwin.defaults` onto Linux).
 
-It receives `specialArgs.customLib` from the consuming flake (provided by infra-nixCfg) — use that for any shared utility functions rather than reimplementing them locally.
-
-## Declared Options
+## Declared Options (`programs.hammerspoon`)
 
 | Option | Type | Purpose |
 |--------|------|---------|
-| `programs.hammerspoon.package` | package | Any Hammerspoon derivation to install |
-| `programs.hammerspoon.configPath` | path | Path to the Lua config directory (e.g. `myCfg/`) |
-| `programs.hammerspoon.spoons` | list of paths | Spoon extensions to install alongside the config |
+| `programs.hammerspoon.package` | nullOr package | Any Hammerspoon derivation to install |
+| `programs.hammerspoon.configPath` | nullOr path | Path to the Lua config directory (e.g. `config/darwin/hammerspoon/`) |
+| `programs.hammerspoon.spoons` | attrsOf path | Spoon extensions to install alongside the config |
 
 ## What the Module Does
 

@@ -14,7 +14,7 @@ in {
   }: {
     devshells.default = {
       devshell = rec {
-        name = "hammerspoon-nix";
+        name = "TLTR-userspace";
         motd = "{202}Welcome to {91}${name} {202}devshell!{reset} \n $(menu)";
         startup = {
           git-hooks.text = ''

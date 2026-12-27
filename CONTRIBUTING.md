@@ -1,6 +1,6 @@
 # Contributing
 
-Contributions are welcome — bug reports, fixes, and improvements to the Hammerspoon Nix configuration.
+Contributions are welcome — bug reports, fixes, and improvements to TLTR-userspace across macOS, Linux, and Windows.
 
 ## Setup
 
@@ -13,7 +13,7 @@ nix develop   # enter dev shell (nixd, alejandra, stylua)
 - **Nix files**: format with `alejandra` (enforced by pre-commit)
 - **Lua files**: format with `stylua` (enforced by pre-commit)
 - Run `nix flake check` before submitting — CI runs the same check
-- Test changes on macOS — Hammerspoon is macOS-only
+- Test changes on the relevant platform(s): macOS (Hammerspoon), Linux (Sway), or Windows (AutoHotkey v2 / Komorebi)
 
 ## Submitting Changes
 
@@ -24,6 +24,6 @@ nix develop   # enter dev shell (nixd, alejandra, stylua)
 ## Reporting Issues
 
 Open a GitHub issue with:
-- Your macOS version and nixpkgs channel
+- Your OS/platform, compositor/WM version, and nixpkgs channel
 - Steps to reproduce
 - Expected vs actual behavior
