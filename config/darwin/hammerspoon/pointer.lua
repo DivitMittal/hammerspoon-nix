@@ -3,11 +3,11 @@
 local pseudoModifier = require "pseudoModifier"
 local warpdBin = resolvebin "warpd"
 
-local pointerModifier = pseudoModifier.new("f17", "Pointer")
+PointerModifier = pseudoModifier.new("f17", "Pointer")
 
 -- Run a Warpd mode once, then leave pointer mode.
 local function pointerBind(key, fn)
-  pseudoModifier.bind(pointerModifier, {}, key, fn)
+  pseudoModifier.bind(PointerModifier, {}, key, fn)
 end
 
 pointerBind("q", function()
