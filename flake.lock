@@ -1,21 +1,5 @@
 {
   "nodes": {
-    "OS-nixCfg": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797124793,
-        "narHash": "sha256-aXVH/hrxgC+xhbqSHJrzbgG5HvZCFhHUafN7gS/+93k=",
-        "owner": "DivitMittal",
-        "repo": "OS-nixCfg",
-        "rev": "5d1a4705982c2f15c0bc5a54cf745706027ae9ba",
-        "type": "github"
-      },
-      "original": {
-        "owner": "DivitMittal",
-        "repo": "OS-nixCfg",
-        "type": "github"
-      }
-    },
     "actions-nix": {
       "inputs": {
         "flake-parts": [
@@ -132,6 +116,22 @@
         "type": "github"
       }
     },
+    "infra-nixCfg": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798328844,
+        "narHash": "sha256-5L3RKRgzlLobEPlCY7ALWhMtFxAJV02QYCRCZ9SD4mo=",
+        "owner": "DivitMittal",
+        "repo": "infra-nixCfg",
+        "rev": "c2f3c2c05cc784789df0c9d8ef3a1cfb30dcfa6d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "DivitMittal",
+        "repo": "infra-nixCfg",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796122893,
@@ -181,12 +181,12 @@
     },
     "root": {
       "inputs": {
-        "OS-nixCfg": "OS-nixCfg",
         "actions-nix": "actions-nix",
         "devshell": "devshell",
         "flake-parts": "flake-parts",
         "git-hooks": "git-hooks",
         "import-tree": "import-tree",
+        "infra-nixCfg": "infra-nixCfg",
         "nixpkgs": "nixpkgs",
         "nixpkgs-2605": "nixpkgs-2605",
         "systems": "systems",

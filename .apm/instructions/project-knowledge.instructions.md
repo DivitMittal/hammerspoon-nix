@@ -114,7 +114,7 @@ The configuration integrates with several system tools that must be available:
 
 ## Integration Notes
 
-- This flake is designed to be used within the broader [OS-nixCfg](https://github.com/DivitMittal/OS-nixCfg) system
-- Uses custom library functions from OS-nixCfg (`specialArgs.customLib`)
+- This flake is designed to be used within the broader [infra-nixCfg](https://github.com/DivitMittal/infra-nixCfg) system
+- Uses custom library functions from infra-nixCfg (`specialArgs.customLib`)
 - The personal config (`myCfg/`) assumes macOS with specific tools installed via Nix/homebrew
 - Window management has two modes: native Hammerspoon (spaces.lua) and yabai integration (yabai.lua)

@@ -167,24 +167,75 @@ for key, action in pairs(exist) do
 end
 
 -- Throw the focused window to the next/previous space within the current
--- display, staying on the current space (yabai does not follow by default).
-local function throwWindowToAdjacentSpace(offset)
+-- display; optionally follow it by focusing that space and keeping focus on
+-- the moved window (yabai does not follow by default).
+local function throwWindowToAdjacentSpace(offset, follow)
   local index = adjacentSpaceOnDisplay(offset)
-  if index then
-    Yabai.action(string.format("window --space %s", index))
+  if not index then
+    return
+  end
+
+  local winId
+  if follow then
+    local focused = Yabai.queryJson("windows --window", "Could not read focused window")
+    winId = focused and focused.id or nil
+  end
+
+  Yabai.action(string.format("window --space %s", index))
+  if follow then
+    Yabai.focusSpace(index)
+    if winId then
+      Yabai.focusWindow(winId)
+    end
   end
 end
 
+windowBind("y", nil, function()
+  throwWindowToAdjacentSpace(1, false)
+end)
+
+windowBind("l", nil, function()
+  throwWindowToAdjacentSpace(-1, false)
+end)
+
 windowBind("tab", nil, function()
-  throwWindowToAdjacentSpace(1)
+  throwWindowToAdjacentSpace(1, true)
 end)
 
 windowBind("tab", { "shift" }, function()
-  throwWindowToAdjacentSpace(-1)
+  throwWindowToAdjacentSpace(-1, true)
 end)
 
+-- Focus the display in a given direction and warp the cursor to its center.
+local function focusDisplayInDirection(dir)
+  local output, status = Yabai.query(string.format("displays --display %s", dir))
+  if not status then
+    return
+  end
+
+  local ok, target = pcall(hs.json.decode, output)
+  if not ok or type(target) ~= "table" or not target.index then
+    return
+  end
+
+  Yabai.action(string.format("display --focus %s", target.index))
+  if target.frame then
+    hs.mouse.absolutePosition {
+      x = target.frame.x + target.frame.w / 2,
+      y = target.frame.y + target.frame.h / 2,
+    }
+  end
+end
+
+local focusDisplay = { n = "west", i = "east", u = "north", [","] = "south" }
+for key, dir in pairs(focusDisplay) do
+  windowBind(key, nil, function()
+    focusDisplayInDirection(dir)
+  end)
+end
+
 -- Move the focused window to the display in a given direction.
-local moveDisplay = { m = "west", o = "east", u = "north", [","] = "south" }
+local moveDisplay = { m = "west", o = "east" }
 for key, dir in pairs(moveDisplay) do
   windowBind(key, nil, function()
     Yabai.action(string.format("window --display %s", dir))

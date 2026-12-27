@@ -25,7 +25,7 @@
 
 ---
 
-A Nix [home-manager](github.com/nix-community/home-manager) module for [hammerspoon](https://github.com/Hammerspoon/hammerspoon/) & my personal pure lua hammerspoon configuration for [OS-nixCfg](https://github.com/DivitMittal/OS-nixCfg).
+A Nix [home-manager](github.com/nix-community/home-manager) module for [hammerspoon](https://github.com/Hammerspoon/hammerspoon/) & my personal pure lua hammerspoon configuration for [infra-nixCfg](https://github.com/DivitMittal/infra-nixCfg).
 
 ## Usage with Home Manager
 
@@ -97,7 +97,7 @@ Then, enable and configure the `programs.hammerspoon` module in your `home.nix` 
 
 ## Related Repositories
 
-- [DivitMittal/OS-nixCfg](https://github.com/DivitMittal/OS-nixCfg): Main Nix configurations repository
+- [DivitMittal/infra-nixCfg](https://github.com/DivitMittal/infra-nixCfg): Main Nix configurations repository
 ## For AI Agents
 
 Context files (`AGENTS.md`, `CLAUDE.md`) are generated — not committed. Run `apm compile` before exploring the repo to get directory-level guidance.
