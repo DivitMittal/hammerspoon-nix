@@ -7,7 +7,7 @@ applyTo: "modules/**"
 
 `modules/home/hammerspoon.nix` is the home-manager module that installs and configures Hammerspoon on macOS.
 
-It receives `specialArgs.customLib` from the consuming flake (provided by OS-nixCfg) — use that for any shared utility functions rather than reimplementing them locally.
+It receives `specialArgs.customLib` from the consuming flake (provided by infra-nixCfg) — use that for any shared utility functions rather than reimplementing them locally.
 
 ## Declared Options
 
