@@ -134,12 +134,14 @@ local function startWatcher(modal)
       end
 
       if event:getType() == eventtap.event.types.keyDown then
-        binding.fn()
+        local fn = binding.fn
         modal._actionRan = true
 
         if modal._state == "oneshot" then
           modal:exit()
         end
+
+        timer.doAfter(0, fn)
       end
 
       return true
@@ -154,17 +156,25 @@ function pseudoModifier.new(key, label)
   function modal:enterHeld()
     self._state = "held"
     self._actionRan = false
-    showHud(self)
+    if not self._hud then
+      showHud(self)
+    end
     stopTimeout(self)
-    startWatcher(self)
+    if not (self._keyWatcher and self._keyWatcher:isEnabled()) then
+      startWatcher(self)
+    end
   end
 
   function modal:enterOneshot()
     self._state = "oneshot"
     self._actionRan = false
-    showHud(self)
+    if not self._hud then
+      showHud(self)
+    end
     resetTimeout(self)
-    startWatcher(self)
+    if not (self._keyWatcher and self._keyWatcher:isEnabled()) then
+      startWatcher(self)
+    end
   end
 
   function modal:exit()
