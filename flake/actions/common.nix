@@ -11,6 +11,8 @@
           "flake.nix"
           "flake.lock"
           "flake/**"
+          "modules/**"
+          "config/**"
         ];
       };
       pull_request = push;

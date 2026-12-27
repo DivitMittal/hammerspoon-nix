@@ -1,6 +1,6 @@
-name: hammerspoon-nix
+name: TLTR-userspace
 version: 1.0.0
-description: Home-manager module and personal Lua config for Hammerspoon macOS automation
+description: Cross-platform TLTR userspace companion — window management, pseudo-modifiers and pointer modes for macOS, Linux and Windows
 author: DivitMittal
 license: LicenseRef-HONCL-1.0
 target:
@@ -23,4 +23,4 @@ dependencies:
         - --context
         - claude-code
         - --project
-        - ~/Projects/Cfgs/hammerspoon-nix/
+        - ~/Projects/Cfgs/TLTR-userspace/

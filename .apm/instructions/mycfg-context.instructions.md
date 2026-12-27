@@ -1,15 +1,15 @@
 ---
 description: Personal Hammerspoon Lua config — entry point, key binding conventions, and module structure
-applyTo: "myCfg/**"
+applyTo: "config/darwin/hammerspoon/**"
 ---
 
 ## Entry Point
 
-`myCfg/init.lua` is the Hammerspoon entry point. It:
+`config/darwin/hammerspoon/init.lua` is the Hammerspoon entry point. It:
 - Sets global font defaults.
 - `require`s every sibling module in order.
 
-When adding a new top-level module, create `myCfg/newmodule.lua` and add `require "newmodule"` in `myCfg/init.lua`.
+When adding a new top-level module, create `config/darwin/hammerspoon/newmodule.lua` and add `require "newmodule"` in `config/darwin/hammerspoon/init.lua`.
 
 ## Key Binding Prefixes
 
@@ -29,6 +29,8 @@ Always use the `Bind()` helper to register hotkeys — never call `hs.hotkey.bin
 | `init.lua` | Entry point — font defaults, requires all modules |
 | `prefs.lua` | Hammerspoon application preferences |
 | `binds.lua` | Global hotkey bindings (non-window) |
+| `pointer.lua` | `F17` pointer mode (`warpd`) bindings |
+| `pseudoModifier.lua` | `F16`/`F17` tap-oneshot + hold pseudo-modifier engine |
 | `vim.lua` | VimMode Spoon configuration with per-app exclusion list |
 
 ## WindowManager Submodule
@@ -58,7 +60,7 @@ If a tool is absent, the binding that calls it will silently fail or error — a
 
 ## Adding a New Feature
 
-1. Create `myCfg/newmodule.lua` (or `myCfg/WindowManager/newmodule.lua` for window features).
+1. Create `config/darwin/hammerspoon/newmodule.lua` (or `config/darwin/hammerspoon/WindowManager/newmodule.lua` for window features).
 2. Export bindings using `TLKeys.hyper` or `TLKeys.window` with the `Bind()` helper.
 3. Add `require "newmodule"` in the appropriate `init.lua`.
 4. Format with `stylua` (`nix fmt`) before committing.

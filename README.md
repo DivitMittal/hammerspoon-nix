@@ -1,11 +1,11 @@
-<h1 align='center'>hammerspoon-nix</h1>
+<h1 align='center'>TLTR-userspace</h1>
 <div align='center'>
     <p></p>
     <div align='center'>
-        <a href='https://github.com/DivitMittal/hammerspoon-nix'>
-            <img src='https://img.shields.io/github/repo-size/DivitMittal/hammerspoon-nix?&style=for-the-badge&logo=github'>
+        <a href='https://github.com/DivitMittal/TLTR-userspace'>
+            <img src='https://img.shields.io/github/repo-size/DivitMittal/TLTR-userspace?&style=for-the-badge&logo=github'>
         </a>
-        <a href='https://github.com/DivitMittal/hammerspoon-nix/blob/main/LICENSE'>
+        <a href='https://github.com/DivitMittal/TLTR-userspace/blob/main/LICENSE'>
             <img src='https://img.shields.io/static/v1.svg?style=for-the-badge&label=License&message=HONCL--1.0&logo=unlicense'/>
         </a>
     </div>
@@ -15,89 +15,105 @@
 ---
 
 <div align='center'>
-    <a href="https://github.com/DivitMittal/hammerspoon-nix/actions/workflows/flake-check.yml">
-        <img src="https://github.com/DivitMittal/hammerspoon-nix/actions/workflows/flake-check.yml/badge.svg" alt="nix-flake-check"/>
+    <a href="https://github.com/DivitMittal/TLTR-userspace/actions/workflows/flake-check.yml">
+        <img src="https://github.com/DivitMittal/TLTR-userspace/actions/workflows/flake-check.yml/badge.svg" alt="nix-flake-check"/>
     </a>
-    <a href="https://github.com/DivitMittal/hammerspoon-nix/actions/workflows/flake-lock-update.yml">
-        <img src="https://github.com/DivitMittal/hammerspoon-nix/actions/workflows/flake-lock-update.yml/badge.svg" alt="Update flake.lock"/>
+    <a href="https://github.com/DivitMittal/TLTR-userspace/actions/workflows/flake-lock-update.yml">
+        <img src="https://github.com/DivitMittal/TLTR-userspace/actions/workflows/flake-lock-update.yml/badge.svg" alt="Update flake.lock"/>
     </a>
 </div>
 
 ---
 
-A Nix [home-manager](github.com/nix-community/home-manager) module for [hammerspoon](https://github.com/Hammerspoon/hammerspoon/) & my personal pure lua hammerspoon configuration for [infra-nixCfg](https://github.com/DivitMittal/infra-nixCfg).
+Cross-platform userspace companion for [TLTR](https://github.com/DivitMittal/TLTR) and [infra-nixCfg](https://github.com/DivitMittal/infra-nixCfg): window management, `F16`/`F17`/`Hyper` pseudo-modifiers, and pointer modes across:
 
-## Usage with Home Manager
+- **macOS** — Home Manager module (`programs.hammerspoon`) + pure Lua config for [Hammerspoon](https://github.com/Hammerspoon/hammerspoon/) and yabai/Spaces (`config/darwin/hammerspoon/`)
+- **Linux (Sway)** — Home Manager module (`programs.tltr-userspace.sway`) + `sway-pmod.py` IPC daemon (`config/linux/sway/`)
+- **Windows** — [`nix-win`](https://github.com/jacobbrugh/nix-win) module (`programs.tltr-userspace`) + AutoHotkey v2 scripts defaulting to Komorebi (`config/windows/ahk/`)
 
-To use the Hammerspoon Home-Manager module, follow these steps:
+## Layout
 
-### 1. Add Flake Input
+```text
+modules/
+  default.nix                  # flake.homeManagerModules & flake.winModules
+  home/darwin/hammerspoon.nix  # programs.hammerspoon (macOS)
+  home/linux/sway.nix          # programs.tltr-userspace.sway (Linux)
+  win/tltr-userspace.nix       # programs.tltr-userspace (Windows / nix-win)
+config/
+  darwin/hammerspoon/          # Hammerspoon Lua config (formerly myCfg/)
+  linux/sway/                  # sway-pmod.py IPC daemon
+  windows/ahk/                 # AutoHotkey v2 pseudo-modifier & WM scripts
+```
 
-First, add this repository as an input to your `flake.nix`:
+## Flake Inputs & Outputs
 
 ```nix
 {
   inputs = {
-    # ... other inputs
-    hammerspoon-nix.url = "github:DivitMittal/hammerspoon-nix";
-  };
-
-  outputs = { self, nixpkgs, home-manager, ... } @ inputs: {
-    # ...
+    TLTR-userspace.url = "github:DivitMittal/TLTR-userspace";
   };
 }
 ```
 
-### 2. Configure the Module
+| Output | Target | Notes |
+| --- | --- | --- |
+| `homeManagerModules.darwin` (alias `hammerspoon`, `default`) | macOS | `programs.hammerspoon` (`targets.darwin.defaults` — Darwin only) |
+| `homeManagerModules.sway` (alias `linux`) | Linux | `programs.tltr-userspace.sway` |
+| `winModules.tltr-userspace` (alias `default`) | Windows (`nix-win`) | `programs.tltr-userspace` (Komorebi default, standalone/GlazeWM optional) |
+| `configs.hammerspoon` | macOS | Path to `config/darwin/hammerspoon` |
 
-Then, enable and configure the `programs.hammerspoon` module in your `home.nix` or a similar Home-Manager configuration file.
+## Usage
+
+### macOS (Home Manager — `programs.hammerspoon`)
 
 ```nix
-{ config,
-  pkgs,
-  inputs,
-  ...
-}: {
+{ pkgs, inputs, ... }: {
   imports = [
-    ## ... other imports
-    inputs.hammerspoon-nix.homeManagerModules.hammerspoon
+    inputs.TLTR-userspace.homeManagerModules.darwin
   ];
 
   programs.hammerspoon = {
-    enable = true; # enable the Hammerspoon module
-
-    ## Optional: Hammerspoon package
-    package = pkgs.brewCasks.hammerspoon; # using brew-nix for nix derivation translation from homebrew api
-
-    ## Optional: Path to your Hammerspoon configuration (init.lua or a directory)
-    configPath = ./path/to/your/hammerspoon/config;
-
-    # Optional: Install Hammerspoon Spoons
+    enable = true;
+    package = pkgs.brewCasks.hammerspoon;
+    configPath = inputs.TLTR-userspace.configs.hammerspoon;
     spoons = {
-      "MySpoon" = pkgs.fetchFromGitHub {
-        owner = "username";
-        repo = "MySpoon";
-        rev = "commit-hash";
-        sha256 = "sha256-hash";
-      };
-      "AnotherSpoon" = ./path/to/another/spoon.spoon;
+      # "MySpoon" = ./path/to/MySpoon.spoon;
     };
   };
-
-  ## ... other home-manager configurations
 }
 ```
 
-#### Configuration Options:
+Options: `enable` (bool), `package` (nullOr package), `configPath` (nullOr path), `spoons` (attrsOf path).
 
-- `programs.hammerspoon.enable`: (Boolean) Enables the Hammerspoon Home-Manager module. Set to `true` to activate.
-- `programs.hammerspoon.package`: (Package or `null`) Specifies the Hammerspoon package to use. Defaults to `null`, which means Home-Manager will not manage the Hammerspoon application itself, only its configuration. You can set this to `pkgs.brewCasks.hammerspoon` or a custom build.
-- `programs.hammerspoon.configPath`: (Path or `null`) Defines the path to your Hammerspoon configuration. This can be a single `init.lua` file or a directory containing your configuration files. If a directory, its contents will be copied.
-- `programs.hammerspoon.spoons`: (Attribute set of Paths) An attribute set where keys are the desired spoon names (e.g., "ReloadConfiguration") and values are paths to the spoon directories (e.g., `pkgs.fetchFromGitHub { ... }` or `./path/to/spoon.spoon`). These spoons will be installed into the `Spoons/` subdirectory of your Hammerspoon configuration.
+### Linux / Sway (Home Manager — `programs.tltr-userspace.sway`)
+
+```nix
+{ inputs, ... }: {
+  imports = [
+    inputs.TLTR-userspace.homeManagerModules.sway
+  ];
+
+  programs.tltr-userspace.sway.enable = true;
+}
+```
+
+### Windows (`nix-win` — `programs.tltr-userspace`)
+
+```nix
+{ inputs, ... }: {
+  imports = [
+    inputs.TLTR-userspace.winModules.default
+  ];
+
+  programs.tltr-userspace.enable = true;
+}
+```
 
 ## Related Repositories
 
-- [DivitMittal/infra-nixCfg](https://github.com/DivitMittal/infra-nixCfg): Main Nix configurations repository
+- [DivitMittal/TLTR](https://github.com/DivitMittal/TLTR): 38-key multi-layer keyboard layout (Kanata / QMK) emitting `F16`/`F17`/`Hyper`
+- [DivitMittal/infra-nixCfg](https://github.com/DivitMittal/infra-nixCfg): Main multi-platform Nix configurations repository
+
 ## For AI Agents
 
 Context files (`AGENTS.md`, `CLAUDE.md`) are generated — not committed. Run `apm compile` before exploring the repo to get directory-level guidance.

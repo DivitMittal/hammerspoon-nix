@@ -1,15 +1,14 @@
 ---
-description: Project knowledge for Hammerspoon macOS automation home-manager module and Lua configuration
+description: Project knowledge for TLTR-userspace cross-platform window management, pseudo-modifiers, and pointer modes
 applyTo: "**"
 ---
 
 ## Project Overview
 
-This is a Nix flake that provides both:
-1. A **Home-Manager module** for configuring Hammerspoon (macOS automation tool)
-2. A **personal Hammerspoon configuration** written in pure Lua
-
-The project structure separates the Nix packaging/module logic from the Hammerspoon Lua configuration, making it both a reusable Home-Manager module and a functional Hammerspoon setup.
+TLTR-userspace is a Nix flake providing cross-platform desktop automation and window management for [TLTR](https://github.com/DivitMittal/TLTR) (`F16`/`F17`/`Hyper` keys):
+1. **macOS**: Home Manager module (`programs.hammerspoon` at `modules/home/darwin/hammerspoon.nix`) + Lua config (`config/darwin/hammerspoon/`).
+2. **Linux (Sway)**: Home Manager module (`programs.tltr-userspace.sway` at `modules/home/linux/sway.nix`) + `config/linux/sway/sway-pmod.py`.
+3. **Windows (`nix-win`)**: `winModules.tltr-userspace` (`programs.tltr-userspace` at `modules/win/tltr-userspace.nix`) + AutoHotkey v2 scripts (`config/windows/ahk/`).
 
 ## Development Commands
 
@@ -42,7 +41,7 @@ nix fmt
 
 ## Architecture
 
-### Nix Module Structure (`modules/home/hammerspoon.nix`)
+### Nix Module Structure (`modules/home/darwin/hammerspoon.nix`)
 - **Purpose**: Home-Manager module that installs and configures Hammerspoon
 - **Key Features**:
   - Configurable package management (can use any Hammerspoon derivation)
@@ -51,7 +50,7 @@ nix fmt
   - macOS defaults integration for config file paths
 - **Architecture Pattern**: Standard Home-Manager module with options, config, and enable flag
 
-### Hammerspoon Configuration (`myCfg/`)
+### Hammerspoon Configuration (`config/darwin/hammerspoon/`)
 The Lua configuration is modular and follows this structure:
 
 #### Core Files
@@ -96,7 +95,7 @@ The configuration integrates with several system tools that must be available:
 ## Development Patterns
 
 ### Adding New Hammerspoon Features
-1. Create new .lua file in appropriate directory (`myCfg/` or `myCfg/WindowManager/`)
+1. Create new .lua file in appropriate directory (`config/darwin/hammerspoon/` or `config/darwin/hammerspoon/WindowManager/`)
 2. Follow the pattern of defining functions then binding them with `Bind()`
 3. Require the module in the appropriate parent init.lua
 4. Use existing `TLKeys` prefixes for consistency
@@ -109,12 +108,12 @@ The configuration integrates with several system tools that must be available:
 
 ### Testing Changes
 - Use `nix flake check` to validate Nix code
-- Test Hammerspoon config by symlinking `myCfg/` to `~/.hammerspoon/`
+- Test Hammerspoon config by symlinking `config/darwin/hammerspoon/` to `~/.hammerspoon/`
 - The module sets up XDG config paths automatically when enabled
 
 ## Integration Notes
 
 - This flake is designed to be used within the broader [infra-nixCfg](https://github.com/DivitMittal/infra-nixCfg) system
 - Uses custom library functions from infra-nixCfg (`specialArgs.customLib`)
-- The personal config (`myCfg/`) assumes macOS with specific tools installed via Nix/homebrew
+- The personal config (`config/darwin/hammerspoon/`) assumes macOS with specific tools installed via Nix/homebrew
 - Window management has two modes: native Hammerspoon (spaces.lua) and yabai integration (yabai.lua)

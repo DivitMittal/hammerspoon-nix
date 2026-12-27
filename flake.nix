@@ -1,5 +1,5 @@
 {
-  description = "hammerspoon-nix flake";
+  description = "TLTR-userspace flake: cross-platform window management, pseudo-modifiers and pointer modes for macOS, Linux and Windows";
 
   outputs = inputs: let
     inherit (inputs.flake-parts.lib) mkFlake;
